@@ -268,9 +268,9 @@ namespace RespondClient.DomiKnow.NinjaTrader
 
             // Inputs
             UInt64 timeDelta;
-            uint priceDelta = 0;
+            long priceDelta = 0;
             UInt64 volumeDelta;
-            uint priceDeltaOffset = 0;
+            long priceDeltaOffset = 0;
 
             // Outputs
             DateTime barDateTime;
@@ -510,12 +510,12 @@ namespace RespondClient.DomiKnow.NinjaTrader
 
             // Inputs
             UInt64 timeDelta;
-            uint openDelta;
-            uint highDelta;
-            uint lowDelta;
-            uint closeDelta;
+            long openDelta;
+            long highDelta;
+            long lowDelta;
+            long closeDelta;
             UInt64 volumeDelta;
-            uint openDeltaOffset;
+            long openDeltaOffset;
 
             // Outputs
             DateTime barDateTime;
