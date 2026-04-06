@@ -189,10 +189,11 @@ namespace RespondClient.DomiKnow.NinjaTrader
                 throw new Exception($"Invalid NCDFileType: {_NCDFileType}");
 
             _files = new List<string>(
-                Directory.GetFiles(instrumentDataPath).Where(filePath =>
-                (DateTime.ParseExact(Path.GetFileName(filePath).Substring(0, 8), "yyyyMMdd", CultureInfo.InvariantCulture)
-                .Between(startDate, endDate))).OrderBy(filePath => filePath)
-                );
+                Directory.GetFiles(instrumentDataPath).Where(filePath => {
+                    DateTime dt = DateTime.ParseExact(Path.GetFileName(filePath).Substring(0, 8), "yyyyMMdd", CultureInfo.InvariantCulture);
+                    return startDate <= dt && dt <= endDate;
+                }).OrderBy(filePath => filePath)
+            );
 
             if (_files.Count == 0)
             {
