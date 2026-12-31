@@ -327,15 +327,13 @@ namespace RespondClient.DomiKnow.NinjaTrader
             //
             // b11xxxxxx
             //
-            // (3) If only the 2nd bit is set then the Price Delta is embedded in the 4 low order bits of Mask2.
-            //
-            // If a value exists within the low 4 bits of Mask2 then you may use Mask 2 as the Price Delta.
+            // (3) If only the 2nd bit is set then the Price Delta is embedded in the 5 low order bits of Mask2,
+            // with an offset of 16 applied. The 3 high order bits are the Volume flag.
             //
             // b01xxxxxx
             //
-            // Mask2 - bxxxxpppp 
-            // Price delta = b0000pppp
-            // Price delta Offset = bxxxx0000
+            // Mask2 - bvvvppppp
+            // Price delta = b000ppppp - 16
             // 
 
             if (mask1.HasOption(TickMask1Flags.Price4))
@@ -350,34 +348,9 @@ namespace RespondClient.DomiKnow.NinjaTrader
             }
             else if (mask1.HasOption(TickMask1Flags.PriceEmbeddedInMask2))
             {
-                if (mask2.HasOption(TickMask2Flags.PriceDeltaBit1) || mask2.HasOption(TickMask2Flags.PriceDeltaBit2) || mask2.HasOption(TickMask2Flags.PriceDeltaBit3) || mask2.HasOption(TickMask2Flags.PriceDeltaBit4))
-                {
-                    priceDelta = (byte)mask2;
-                    if (mask2.HasOption(TickMask2Flags.Volume8))
-                        priceDeltaOffset = 240;
-                    else if (mask2.HasOption(TickMask2Flags.Volume4))
-                        priceDeltaOffset = 208;
-                    else if (mask2.HasOption(TickMask2Flags.Volume2))
-                        priceDeltaOffset = 176;
-                    else if (mask2.HasOption(TickMask2Flags.Volume1X1000))
-                        priceDeltaOffset = 142;
-                    else if (mask2.HasOption(TickMask2Flags.Volume1X500))
-                        priceDeltaOffset = 112;
-                    else if (mask2.HasOption(TickMask2Flags.Volume1))
-                        priceDeltaOffset = 48;
-                    else if (mask2.HasOption(TickMask2Flags.Volume1X100))
-                        priceDeltaOffset = 80; // x30
-                    else
-                        throw new Exception($"Unknown Volume Flag in Mask2: {Convert.ToString((short)mask2, 2)}\n" +
-                            $"Mask1: {Convert.ToString((short)mask1, 2)}\n" +
-                            $"FileName: {FileName}\n" +
-                            $"Position: {_br.BaseStream.Position}");
-                }
-                else
-                    throw new Exception($"No expected Price Delta embedded in Mask2: {Convert.ToString((short)mask2, 2)}\n" +
-                        $"Mask1: {Convert.ToString((short)mask1, 2)}\n" +
-                        $"FileName: {FileName}\n" +
-                        $"Position: {_br.BaseStream.Position}");
+                // The low 5 bits hold the delta with an offset of 16 (range -16 to +15).
+                priceDelta = (uint)mask2 & 0x1F;
+                priceDeltaOffset = 16;
             }
             else if (mask2.HasOption(TickMask2Flags.PriceDeltaBit1) || mask2.HasOption(TickMask2Flags.PriceDeltaBit2) || mask2.HasOption(TickMask2Flags.PriceDeltaBit3) || mask2.HasOption(TickMask2Flags.PriceDeltaBit4))
             {
